@@ -577,3 +577,10 @@ Jika ada masalah:
 ---
 
 **Happy Gardening! 🌱**
+
+
+LINK CANVA
+https://www.canva.com/design/DAHdwgGLjgU/7vBrBjhgEJgMWGivWCx9Qw/edit
+
+LINK WEBSITE
+https://hanseuu.github.io/smirsweb/
