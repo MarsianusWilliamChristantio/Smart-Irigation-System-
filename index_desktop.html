@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penyiraman Otomatis - Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1419; --card: #1a1f29; --card2: #242933; --line: #323946;
+    --txt: #e6edf3; --dim: #8b949e;
+    --teal: #56d4a7; --green: #3fb950; --red: #da3633; --amber: #f4a548; --blue: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 14px; font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--txt);
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+  
+  h1 { font-size: 22px; font-weight: 700; margin: 0 0 18px; }
+  
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  
+  .conn { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); flex: none; }
+  .dot.on { background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .conn-txt { font-size: 14px; color: var(--dim); }
+  
+  button {
+    font: inherit; font-weight: 600; color: #fff;
+    border: 0; border-radius: 11px; padding: 15px 18px; width: 100%;
+    cursor: pointer; transition: filter .15s, transform .05s;
+  }
+  button:active:not(:disabled) { transform: scale(.985); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button:hover:not(:disabled) { filter: brightness(1.1); }
+  
+  .b-teal  { background: var(--teal); color: #0a2f24; }
+  .b-green { background: var(--green); }
+  .b-red   { background: var(--red); }
+  .b-amber { background: var(--amber); color: #3b2500; }
+  .b-blue  { background: var(--blue); }
+  .b-ghost { background: var(--card2); color: var(--txt); border: 1px solid var(--line); }
+  
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--dim); margin: 0 0 14px; }
+  
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+  .box {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: border-color .2s;
+  }
+  .box:hover { border-color: var(--line); }
+  .box .lbl { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .box .val { font-size: 32px; font-weight: 700; line-height: 1; }
+  
+  .bar-wrap { margin-top: 18px; }
+  .bar-lbl { font-size: 12px; color: var(--dim); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .bar { height: 14px; background: var(--card2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #da3633, var(--amber), var(--teal)); transition: width .4s; }
+  
+  .thr { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .thr label { font-size: 13px; color: var(--dim); }
+  .thr input {
+    font: inherit; width: 90px; padding: 10px 12px; text-align: center;
+    background: var(--card2); color: var(--txt);
+    border: 1px solid var(--line); border-radius: 9px;
+  }
+  
+  pre {
+    background: #0a111f; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; margin: 0; height: 200px; overflow-y: auto;
+    font: 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #b9c7dd; white-space: pre-wrap; word-break: break-word;
+  }
+  
+  .warn {
+    background: #3b1113; border: 1px solid #7f1d1d; color: #fecaca;
+    border-radius: 11px; padding: 14px; font-size: 13px; margin-bottom: 16px;
+  }
+  .warn b { color: #fff; }
+  .hide { display: none; }
+  
+  .stack { display: grid; gap: 12px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  
+  /* ---- layout desktop ---- */
+  @media (min-width: 900px) {
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    
+    .readout { grid-template-columns: repeat(3, 1fr); }
+    .box { padding: 24px; }
+    .box .val { font-size: 36px; }
+  }
+  
+  footer { text-align: center; color: var(--dim); font-size: 12px; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🌱 Penyiraman Otomatis</h1>
+  
+  <div class="warn hide" id="warnBrowser">
+    <b>Browser tidak mendukung Web Bluetooth.</b><br>
+    Gunakan Chrome atau Edge di Android, Windows, atau macOS. Safari dan Firefox tidak didukung.
+  </div>
+  
+  <div class="warn hide" id="warnSecure">
+    <b>Halaman harus diakses lewat HTTPS atau localhost.</b><br>
+    Buka <code>localhost:8000</code> lewat Python server, atau gunakan GitHub Pages.
+  </div>
+  
+  <div class="card">
+    <div class="conn">
+      <div class="dot" id="dot"></div>
+      <div class="conn-txt" id="connTxt">Belum tersambung</div>
+      <div style="margin-left:auto">
+        <button id="btnConn" class="b-teal" style="width:auto;padding:10px 18px">Sambungkan Perangkat</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card">
+    <h2>Kondisi Terkini</h2>
+    <div class="readout">
+      <div class="box"><div class="lbl">Kelembapan</div><div class="val" id="vPersen">--</div></div>
+      <div class="box"><div class="lbl">Nilai Sensor</div><div class="val" id="vSensor">--</div></div>
+      <div class="box"><div class="lbl">Cahaya</div><div class="val" id="vCahaya">--</div></div>
+      <div class="box"><div class="lbl">Kondisi</div><div class="val" id="vKondisi" style="font-size:20px">--</div></div>
+      <div class="box"><div class="lbl">Pompa</div><div class="val" id="vPompa" style="font-size:20px">--</div></div>
+      <div class="box"><div class="lbl">Mode</div><div class="val" id="vMode" style="font-size:20px">--</div></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-lbl"><span>Kelembapan Tanah</span><span id="barPct">0%</span></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+  
+  <div class="main-grid">
+    <div>
+      <div class="card">
+        <h2>Kendali Pompa</h2>
+        <div class="stack">
+          <button id="btnOn"   class="b-green" disabled>Hidupkan Pompa</button>
+          <button id="btnOff"  class="b-red"   disabled>Matikan Pompa</button>
+          <button id="btnAuto" class="b-amber" disabled>Mode Otomatis</button>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--dim);text-align:center">
+          Pompa manual berhenti sendiri setelah 60 detik, lalu kembali otomatis.
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2>Ambang Batas</h2>
+        <div class="thr">
+          <label>Mulai menyiram bila nilai &ge;</label>
+          <input type="number" id="inKering" placeholder="750">
+        </div>
+        <div class="thr">
+          <label>Berhenti bila nilai &le;</label>
+          <input type="number" id="inBasah" placeholder="450">
+        </div>
+        <button id="btnAmbang" class="b-blue" disabled>Kirim Ambang</button>
+      </div>
+    </div>
+    
+    <div>
+      <div class="card">
+        <h2>Perintah Lain</h2>
+        <button id="btnStatus" class="b-ghost" disabled>Minta Status</button>
+      </div>
+      
+      <div class="card">
+        <h2>Log Komunikasi</h2>
+        <pre id="log"></pre>
+      </div>
+    </div>
+  </div>
+  
+  <footer>
+    Dashboard Penyiraman Otomatis | Web Bluetooth API
+  </footer>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+
+/* UUID service BLE */
+const SERVICE_KANDIDAT = [
+  0xFFE0, 0xFFE5, 0xFFF0,
+  '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+];
+
+let device = null;
+let charTulis = null;
+let charNotif = null;
+let rxBuffer = '';
+let notifyAktif = false;
+let timerBaca = null;
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+/* ---- deteksi dukungan ---- */
+(function() {
+  if (!navigator.bluetooth) {
+    $('warnBrowser').classList.remove('hide');
+    $('btnConn').disabled = true;
+    return;
+  }
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    $('warnSecure').classList.remove('hide');
+    $('btnConn').disabled = true;
+  }
+})();
+
+function ringkasUuid(uuid) {
+  const m = /^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/i.exec(uuid);
+  return m ? m[1].toUpperCase() : uuid;
+}
+
+async function sambung() {
+  try {
+    log('Memindai perangkat BLE...');
+    device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: SERVICE_KANDIDAT
+    });
+    
+    log(`Dipilih: ${device.name || '(tanpa nama)'}`);
+    device.addEventListener('gattserverdisconnected', onTerputus);
+    
+    const server = await device.gatt.connect();
+    
+    charTulis = null;
+    charNotif = null;
+    let ketemu = 0;
+    
+    for (const uuidService of SERVICE_KANDIDAT) {
+      let service;
+      try {
+        service = await server.getPrimaryService(uuidService);
+      } catch (e) {
+        continue;
+      }
+      
+      const chars = await service.getCharacteristics();
+      log(`Service ${ringkasUuid(service.uuid)} — ${chars.length} characteristic:`);
+      
+      for (const c of chars) {
+        const p = c.properties;
+        const kemampuan = ['read', 'write', 'writeWithoutResponse', 'notify', 'indicate']
+          .filter((k) => p[k]);
+        log(`   ${ringkasUuid(c.uuid)} → ${kemampuan.join(', ') || '(tidak ada)'}`);
+        ketemu++;
+        
+        if (!charTulis && (p.write || p.writeWithoutResponse)) charTulis = c;
+        if (!charNotif && (p.notify || p.indicate))            charNotif = c;
+      }
+    }
+    
+    if (ketemu === 0) {
+      throw new Error('Tidak ada service serial yang dikenali.');
+    }
+    
+    log('---');
+    log(`Jalur kirim  : ${charTulis ? ringkasUuid(charTulis.uuid) : 'TIDAK ADA'}`);
+    log(`Jalur terima : ${charNotif ? ringkasUuid(charNotif.uuid) : 'TIDAK ADA'}`);
+    
+    notifyAktif = false;
+    if (charNotif) {
+      try {
+        await charNotif.startNotifications();
+        charNotif.addEventListener('characteristicvaluechanged', onDataMasuk);
+        notifyAktif = true;
+        log('Notifikasi aktif.');
+      } catch (e) {
+        log(`Notifikasi gagal: ${e.message}`);
+      }
+    }
+    
+    if (!notifyAktif && charNotif && charNotif.properties.read) {
+      log('Beralih ke mode baca berkala setiap 2 detik.');
+      mulaiBacaBerkala();
+    }
+    
+    if (!charTulis) {
+      log('PERINGATAN: tidak ada characteristic yang dapat ditulisi.');
+    }
+    
+    setTersambung(true);
+    if (charTulis) setTimeout(() => kirim('S'), 600);
+    
+  } catch (err) {
+    log(`Gagal: ${err.message || err}`);
+    setTersambung(false);
+  }
+}
+
+function onTerputus() {
+  log('Koneksi terputus.');
+  hentikanBacaBerkala();
+  notifyAktif = false;
+  charTulis = null;
+  charNotif = null;
+  setTersambung(false);
+}
+
+function setTersambung(ya) {
+  $('dot').classList.toggle('on', ya);
+  $('connTxt').textContent = ya ? 'Tersambung' : 'Belum tersambung';
+  $('btnConn').textContent = ya ? 'Putuskan' : 'Sambungkan Perangkat';
+  $('btnConn').classList.toggle('b-red', ya);
+  $('btnConn').classList.toggle('b-teal', !ya);
+  
+  ['btnOn', 'btnOff', 'btnAuto', 'btnAmbang', 'btnStatus'].forEach(id => {
+    $(id).disabled = !ya;
+  });
+}
+
+async function kirim(perintah) {
+  if (!charTulis) {
+    log('Tidak ada jalur kirim.');
+    return;
+  }
+  
+  const data = encoder.encode(perintah + '\n');
+  const p = charTulis.properties;
+  
+  try {
+    if (p.write) {
+      await charTulis.writeValue(data);
+    } else {
+      await charTulis.writeValueWithoutResponse(data);
+    }
+    log(perintah, 'out');
+  } catch (err) {
+    try {
+      if (p.write) {
+        await charTulis.writeValueWithoutResponse(data);
+      } else {
+        await charTulis.writeValue(data);
+      }
+      log(perintah + '  (mode alternatif)', 'out');
+    } catch (err2) {
+      log(`Gagal mengirim '${perintah}': ${err2.message || err2}`);
+    }
+  }
+}
+
+function mulaiBacaBerkala() {
+  hentikanBacaBerkala();
+  timerBaca = setInterval(async () => {
+    if (!charNotif) return;
+    try {
+      const v = await charNotif.readValue();
+      const teks = decoder.decode(v).trim();
+      if (teks) { log(teks, 'in'); teks.split(/\r?\n/).forEach(uraikan); }
+    } catch (e) {}
+  }, 2000);
+}
+
+function hentikanBacaBerkala() {
+  if (timerBaca) { clearInterval(timerBaca); timerBaca = null; }
+}
+
+function onDataMasuk(event) {
+  const teks = decoder.decode(event.target.value);
+  rxBuffer += teks;
+  
+  while (rxBuffer.includes('\n')) {
+    const idx = rxBuffer.indexOf('\n');
+    const baris = rxBuffer.slice(0, idx).replace(/\r/g, '').trim();
+    rxBuffer = rxBuffer.slice(idx + 1);
+    if (baris) {
+      log(baris, 'in');
+      uraikan(baris);
+    }
+  }
+}
+
+function uraikan(teks) {
+  let cocok = teks.match(/^\[(\w+)\]\s+(\d+)\s+\((\d+)%\)\s+(\d+)lx\s+(\S+)\s*\|\s*Pompa:\s*(.+)$/);
+  if (cocok) {
+    setPanel(cocok[1], cocok[2], cocok[3], cocok[5], cocok[6], cocok[4]);
+    return;
+  }
+  
+  cocok = teks.match(/^\[(\w+)\]\s+(\d+)\s+\((\d+)%\)\s+(\S+)\s*\|\s*Pompa:\s*(.+)$/);
+  if (cocok) {
+    setPanel(cocok[1], cocok[2], cocok[3], cocok[4], cocok[5], null);
+    return;
+  }
+  
+  cocok = teks.match(/Sensor:\s*(\d+).*?Kelembapan:\s*(\d+)%.*?Cahaya:\s*([\d.]+)\s*lux.*?Kondisi:\s*(\S+).*?Mode:\s*(\S+).*?Pompa:\s*(.+)$/);
+  if (cocok) {
+    setPanel(cocok[5], cocok[1], cocok[2], cocok[4], cocok[6], cocok[3]);
+    return;
+  }
+  
+  cocok = teks.match(/Sensor:\s*(\d+).*?Kelembapan:\s*(\d+)%.*?Kondisi:\s*(\S+).*?Mode:\s*(\S+).*?Pompa:\s*(.+)$/);
+  if (cocok) {
+    setPanel(cocok[4], cocok[1], cocok[2], cocok[3], cocok[5], null);
+    return;
+  }
+  
+  let m;
+  if ((m = teks.match(/^Nilai sensor\s*:\s*(\d+)/)))     $('vSensor').textContent  = m[1];
+  if ((m = teks.match(/^Kelembapan\s*:\s*(\d+)%/)))      { $('vPersen').textContent = m[1] + '%'; $('bar').style.width = m[1] + '%'; $('barPct').textContent = m[1] + '%'; }
+  if ((m = teks.match(/^Cahaya\s*:\s*([\d.]+)\s*lux/)))  $('vCahaya').textContent  = parseFloat(m[1]).toFixed(0) + ' lx';
+  if ((m = teks.match(/^Cahaya\s*:\s*N\/A/)))            $('vCahaya').textContent  = 'N/A';
+  if ((m = teks.match(/^Kondisi\s*:\s*(\S+)/)))          $('vKondisi').textContent = m[1];
+  if ((m = teks.match(/^Mode\s*:\s*(\S+)/)))             $('vMode').textContent    = m[1];
+  if ((m = teks.match(/^Pompa\s*:\s*(.+)$/)))            $('vPompa').textContent   = m[1].trim();
+  if ((m = teks.match(/Ambang kering\s*:\s*>=\s*(\d+)/))) $('inKering').value = m[1];
+  if ((m = teks.match(/Ambang basah\s*:\s*<=\s*(\d+)/)))  $('inBasah').value  = m[1];
+}
+
+function setPanel(mode, sensor, persen, kondisi, pompa, cahaya) {
+  $('vMode').textContent    = mode;
+  $('vSensor').textContent  = sensor;
+  $('vPersen').textContent  = persen + '%';
+  $('vKondisi').textContent = kondisi;
+  $('vPompa').textContent   = pompa.trim();
+  $('bar').style.width      = persen + '%';
+  $('barPct').textContent   = persen + '%';
+  
+  if (cahaya !== null && cahaya !== undefined) {
+    const lux = parseFloat(cahaya);
+    $('vCahaya').textContent = (lux >= 0 ? lux.toFixed(0) + ' lx' : 'N/A');
+  }
+}
+
+async function kirimAmbang() {
+  const kering = parseInt($('inKering').value, 10);
+  const basah  = parseInt($('inBasah').value, 10);
+  
+  if (!Number.isFinite(kering) || !Number.isFinite(basah)) {
+    log('Ambang harus berupa angka.');
+    return;
+  }
+  if (kering < 1 || kering > 1023 || basah < 1 || basah > 1023) {
+    log('Ambang harus di antara 1 dan 1023.');
+    return;
+  }
+  if (basah >= kering) {
+    log('Ambang basah harus lebih kecil dari ambang kering.');
+    return;
+  }
+  
+  await kirim('B' + basah);
+  setTimeout(() => kirim('K' + kering), 350);
+}
+
+function log(teks, arah) {
+  const el = $('log');
+  const waktu = new Date().toLocaleTimeString('id-ID', { hour12: false });
+  let tanda = '--';
+  if (arah === 'out') tanda = '>>';
+  if (arah === 'in')  tanda = '<<';
+  el.textContent += `[${waktu}] ${tanda} ${teks}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+
+$('btnConn').onclick = () => {
+  if (device && device.gatt.connected) {
+    device.gatt.disconnect();
+  } else {
+    sambung();
+  }
+};
+
+$('btnOn').onclick   = () => kirim('N');
+$('btnOff').onclick  = () => kirim('F');
+$('btnAuto').onclick = () => kirim('A');
+$('btnAmbang').onclick = kirimAmbang;
+$('btnStatus').onclick = () => kirim('S');
+
+log('Dashboard siap. Tekan "Sambungkan Perangkat" untuk mulai.');
+</script>
+</body>
+</html>

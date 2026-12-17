@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" width="1400" height="1000">
+  <defs>
+    <style>
+      .actor { fill: #FFE0B2; stroke: #FF6F00; stroke-width: 2; }
+      .actor-text { font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; text-anchor: middle; }
+      .usecase { fill: #E3F2FD; stroke: #1976D2; stroke-width: 2; }
+      .usecase-text { font-family: Arial, sans-serif; font-size: 12px; text-anchor: middle; }
+      .system-boundary { fill: none; stroke: #424242; stroke-width: 2; stroke-dasharray: 5,5; }
+      .system-title { font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; }
+      .relationship { stroke: #757575; stroke-width: 1.5; fill: none; }
+      .relationship-dashed { stroke: #757575; stroke-width: 1.5; fill: none; stroke-dasharray: 5,3; }
+      .arrow { fill: #757575; }
+      .label { font-family: Arial, sans-serif; font-size: 10px; font-style: italic; }
+    </style>
+  </defs>
+  
+  <!-- Title -->
+  <text x="700" y="30" text-anchor="middle" font-family="Arial" font-size="24" font-weight="bold" fill="#1976D2">
+    Use Case Diagram - Sistem Penyiraman Otomatis dengan AI
+  </text>
+  
+  <!-- System Boundary -->
+  <rect class="system-boundary" x="250" y="80" width="900" height="850" rx="10"/>
+  <text class="system-title" x="700" y="110" text-anchor="middle">Sistem Penyiraman Otomatis</text>
+  
+  <!-- Actors -->
+  <!-- Pengguna (User) -->
+  <g id="actor-user">
+    <circle cx="120" cy="300" r="20" class="actor"/>
+    <line x1="120" y1="320" x2="120" y2="370" class="actor" stroke-width="3"/>
+    <line x1="120" y1="340" x2="90" y2="360" class="actor" stroke-width="3"/>
+    <line x1="120" y1="340" x2="150" y2="360" class="actor" stroke-width="3"/>
+    <line x1="120" y1="370" x2="90" y2="400" class="actor" stroke-width="3"/>
+    <line x1="120" y1="370" x2="150" y2="400" class="actor" stroke-width="3"/>
+    <text x="120" y="430" class="actor-text">👤 Pengguna</text>
+  </g>
+  
+  <!-- Teknisi -->
+  <g id="actor-technician">
+    <circle cx="120" cy="600" r="20" class="actor"/>
+    <line x1="120" y1="620" x2="120" y2="670" class="actor" stroke-width="3"/>
+    <line x1="120" y1="640" x2="90" y2="660" class="actor" stroke-width="3"/>
+    <line x1="120" y1="640" x2="150" y2="660" class="actor" stroke-width="3"/>
+    <line x1="120" y1="670" x2="90" y2="700" class="actor" stroke-width="3"/>
+    <line x1="120" y1="670" x2="150" y2="700" class="actor" stroke-width="3"/>
+    <text x="120" y="730" class="actor-text">🔧 Teknisi</text>
+  </g>
+  
+  <!-- Sistem AI -->
+  <g id="actor-system">
+    <circle cx="1280" cy="450" r="20" class="actor"/>
+    <line x1="1280" y1="470" x2="1280" y2="520" class="actor" stroke-width="3"/>
+    <line x1="1280" y1="490" x2="1250" y2="510" class="actor" stroke-width="3"/>
+    <line x1="1280" y1="490" x2="1310" y2="510" class="actor" stroke-width="3"/>
+    <line x1="1280" y1="520" x2="1250" y2="550" class="actor" stroke-width="3"/>
+    <line x1="1280" y1="520" x2="1310" y2="550" class="actor" stroke-width="3"/>
+    <text x="1280" y="580" class="actor-text">🤖 Sistem AI</text>
+  </g>
+  
+  <!-- Use Cases -->
+  <!-- UC1: Monitor Status Real-time -->
+  <ellipse cx="400" cy="200" rx="100" ry="40" class="usecase" style="fill: #E3F2FD;"/>
+  <text x="400" y="195" class="usecase-text">Monitor Status</text>
+  <text x="400" y="210" class="usecase-text">Real-time</text>
+  
+  <!-- UC2: Siram Tanaman Otomatis -->
+  <ellipse cx="700" cy="300" rx="100" ry="40" class="usecase" style="fill: #C8E6C9;"/>
+  <text x="700" y="295" class="usecase-text">Siram Tanaman</text>
+  <text x="700" y="310" class="usecase-text">Otomatis</text>
+  
+  <!-- UC3: Kontrol Manual Pompa -->
+  <ellipse cx="400" cy="350" rx="100" ry="40" class="usecase" style="fill: #FFF9C4;"/>
+  <text x="400" y="345" class="usecase-text">Kontrol Manual</text>
+  <text x="400" y="360" class="usecase-text">Pompa</text>
+  
+  <!-- UC4: Kalibrasi Sensor -->
+  <ellipse cx="400" cy="600" rx="100" ry="40" class="usecase" style="fill: #FFE0B2;"/>
+  <text x="400" y="595" class="usecase-text">Kalibrasi</text>
+  <text x="400" y="610" class="usecase-text">Sensor</text>
+  
+  <!-- UC5: Kelola Ambang Kelembapan -->
+  <ellipse cx="400" cy="500" rx="100" ry="40" class="usecase" style="fill: #F8BBD0;"/>
+  <text x="400" y="495" class="usecase-text">Kelola Ambang</text>
+  <text x="400" y="510" class="usecase-text">Kelembapan</text>
+  
+  <!-- UC6: Reset Status Gangguan -->
+  <ellipse cx="550" cy="750" rx="100" ry="40" class="usecase" style="fill: #FFCCBC;"/>
+  <text x="550" y="745" class="usecase-text">Reset Status</text>
+  <text x="550" y="760" class="usecase-text">Gangguan</text>
+  
+  <!-- UC7: Lihat Kondisi Lingkungan -->
+  <ellipse cx="400" cy="250" rx="100" ry="40" class="usecase" style="fill: #D1C4E9;"/>
+  <text x="400" y="245" class="usecase-text">Lihat Kondisi</text>
+  <text x="400" y="260" class="usecase-text">Lingkungan</text>
+  
+  <!-- UC8: Deteksi Gangguan -->
+  <ellipse cx="850" cy="600" rx="100" ry="40" class="usecase" style="fill: #FF8A80;"/>
+  <text x="850" y="595" class="usecase-text">Deteksi</text>
+  <text x="850" y="610" class="usecase-text">Gangguan</text>
+  
+  <!-- UC9: Evaluasi Efektivitas -->
+  <ellipse cx="850" cy="450" rx="100" ry="40" class="usecase" style="fill: #B2DFDB;"/>
+  <text x="850" y="445" class="usecase-text">Evaluasi</text>
+  <text x="850" y="460" class="usecase-text">Efektivitas</text>
+  
+  <!-- UC10: Prediksi AI Durasi Siram -->
+  <ellipse cx="1000" cy="300" rx="100" ry="40" class="usecase" style="fill: #A5D6A7;"/>
+  <text x="1000" y="295" class="usecase-text">Prediksi AI</text>
+  <text x="1000" y="310" class="usecase-text">Durasi Siram</text>
+  
+  <!-- Relationships: User to Use Cases -->
+  <line x1="150" y1="300" x2="300" y2="200" class="relationship"/>
+  <polygon points="300,200 292,206 295,200 292,194" class="arrow"/>
+  
+  <line x1="150" y1="350" x2="300" y2="350" class="relationship"/>
+  <polygon points="300,350 292,356 295,350 292,344" class="arrow"/>
+  
+  <line x1="150" y1="400" x2="300" y2="500" class="relationship"/>
+  <polygon points="300,500 292,506 295,500 292,494" class="arrow"/>
+  
+  <line x1="150" y1="280" x2="300" y2="250" class="relationship"/>
+  <polygon points="300,250 292,256 295,250 292,244" class="arrow"/>
+  
+  <line x1="150" y1="600" x2="300" y2="750" class="relationship"/>
+  <polygon points="300,750 292,756 295,750 292,744" class="arrow"/>
+  
+  <!-- Relationships: Technician to Use Cases -->
+  <line x1="150" y1="620" x2="300" y2="600" class="relationship"/>
+  <polygon points="300,600 292,606 295,600 292,594" class="arrow"/>
+  
+  <line x1="150" y1="580" x2="300" y2="220" class="relationship"/>
+  <polygon points="300,220 295,228 300,225 305,228" class="arrow"/>
+  
+  <line x1="150" y1="600" x2="300" y2="360" class="relationship"/>
+  <polygon points="300,360 295,368 300,365 305,368" class="arrow"/>
+  
+  <!-- Relationships: System to Use Cases -->
+  <line x1="1180" y1="450" x2="800" y2="300" class="relationship"/>
+  <polygon points="800,300 808,294 805,300 808,306" class="arrow"/>
+  
+  <line x1="1180" y1="480" x2="950" y2="600" class="relationship"/>
+  <polygon points="950,600 958,594 955,600 958,606" class="arrow"/>
+  
+  <line x1="1180" y1="460" x2="950" y2="450" class="relationship"/>
+  <polygon points="950,450 958,444 955,450 958,456" class="arrow"/>
+  
+  <line x1="1180" y1="430" x2="1100" y2="300" class="relationship"/>
+  <polygon points="1100,300 1108,294 1105,300 1108,306" class="arrow"/>
+  
+  <!-- Include/Extend Relationships -->
+  <!-- Siram Tanaman <<include>> Prediksi AI -->
+  <line x1="800" y1="300" x2="900" y2="300" class="relationship-dashed"/>
+  <polygon points="900,300 892,306 895,300 892,294" class="arrow"/>
+  <text x="850" y="290" class="label">«include»</text>
+  
+  <!-- Siram Tanaman <<include>> Evaluasi -->
+  <line x1="750" y1="340" x2="800" y2="430" class="relationship-dashed"/>
+  <polygon points="800,430 795,422 800,425 805,422" class="arrow"/>
+  <text x="760" y="380" class="label">«include»</text>
+  
+  <!-- Deteksi Gangguan <<extend>> Siram Tanaman -->
+  <line x1="800" y1="560" x2="750" y2="340" class="relationship-dashed"/>
+  <polygon points="750,340 755,348 750,345 745,348" class="arrow"/>
+  <text x="760" y="440" class="label">«extend»</text>
+  
+  <!-- Prediksi AI <<include>> Lihat Kondisi Lingkungan -->
+  <line x1="950" y1="280" x2="500" y2="250" class="relationship-dashed"/>
+  <polygon points="500,250 508,244 505,250 508,256" class="arrow"/>
+  <text x="720" y="260" class="label">«include»</text>
+  
+  <!-- Legend -->
+  <rect x="1050" y="700" width="300" height="200" fill="#FAFAFA" stroke="#424242" stroke-width="1" rx="5"/>
+  <text x="1200" y="730" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Legend</text>
+  
+  <ellipse cx="1100" cy="760" rx="40" ry="20" class="usecase" style="fill: #E3F2FD;"/>
+  <text x="1200" y="765" font-family="Arial" font-size="11">Use Case</text>
+  
+  <line x1="1070" y1="790" x2="1130" y2="790" class="relationship"/>
+  <polygon points="1130,790 1122,796 1125,790 1122,784" class="arrow"/>
+  <text x="1200" y="795" font-family="Arial" font-size="11">Association</text>
+  
+  <line x1="1070" y1="820" x2="1130" y2="820" class="relationship-dashed"/>
+  <polygon points="1130,820 1122,826 1125,820 1122,814" class="arrow"/>
+  <text x="1200" y="825" font-family="Arial" font-size="11">Include/Extend</text>
+  
+  <circle cx="1100" cy="860" r="12" class="actor"/>
+  <line x1="1100" y1="872" x2="1100" y2="885" class="actor" stroke-width="2"/>
+  <text x="1200" y="875" font-family="Arial" font-size="11">Actor</text>
+</svg>
